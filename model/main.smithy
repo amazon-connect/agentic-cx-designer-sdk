@@ -157,6 +157,7 @@ service AgenticCXDesignerService {
         StartTranslationJob
         ListTranslationJobs
         GetTranslationJob
+        ValidateResource
     ]
     errors: [
         ValidationException
