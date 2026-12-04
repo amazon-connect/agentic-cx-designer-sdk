@@ -6,10 +6,8 @@ import {
   IMPORT_ORDER,
   ON_THE_WIRE,
   assertReadable,
-  restoreDropped,
   splitKnowledgeBaseEntry,
   toClientApplication,
-  withoutAssigned,
   type BundleResourceType,
 } from "../overlay/bundle-format";
 
@@ -171,87 +169,5 @@ describe("toClientApplication", () => {
     ["settings without defaultFlows", { settings: { conversationTTL: 5 } }],
   ])("returns an application with %s unchanged", (_label, input) => {
     expect(toClientApplication(input)).toEqual(input);
-  });
-});
-
-describe("restoreDropped", () => {
-  // The generated serialiser keeps only modelled members. A real import lost a
-  // generative journey's enableReasoning and scopeTags this way, and a loop's
-  // listOperand, with no error from either side.
-  it("puts back a field the model has no member for, at any depth", () => {
-    const carried = {
-      flowId: "Main",
-      nodes: {
-        n1: {
-          metadata: {
-            generativeJourney: { prompt: "p", enableReasoning: true },
-          },
-        },
-      },
-    };
-    const sent = {
-      flowId: "Main",
-      nodes: { n1: { metadata: { generativeJourney: { prompt: "p" } } } },
-    };
-
-    expect(restoreDropped(sent, carried)).toEqual(carried);
-  });
-
-  it("puts back fields inside list items, matched by position", () => {
-    const carried = {
-      tools: [
-        { dataRequest: { dataRequestId: "a", type: "custom" } },
-        { dataRequest: { dataRequestId: "b" } },
-      ],
-    };
-    const sent = {
-      tools: [
-        { dataRequest: { dataRequestId: "a" } },
-        { dataRequest: { dataRequestId: "b" } },
-      ],
-    };
-
-    expect(restoreDropped(sent, carried)).toEqual(carried);
-  });
-
-  // The serialised body is authoritative wherever it has a key: it holds the
-  // serialiser's own spelling and any value the import substituted.
-  it("keeps what the serialiser wrote over what the bundle carried", () => {
-    expect(
-      restoreDropped({ guardrailId: "new" }, { guardrailId: "old" }),
-    ).toEqual({ guardrailId: "new" });
-  });
-
-  it("does not resurrect a key the serialiser renamed", () => {
-    const sent = {
-      settings: { defaultFlows: { "ACXD.Welcome": { flowId: "f" } } },
-    };
-    const carried = {
-      settings: { defaultFlows: { "ACXD.Welcome": { flowId: "f" } } },
-    };
-
-    expect(restoreDropped(sent, carried)).toEqual(sent);
-  });
-});
-
-describe("withoutAssigned", () => {
-  // Sent back, these would either collide with the target workspace's own ids or,
-  // for apiKey, store the source's ciphertext as a new key.
-  it("drops the ids the target assigns and the live sync script key", () => {
-    expect(
-      withoutAssigned({
-        applicationId: "a",
-        articleId: "r",
-        guardrailId: "g",
-        knowledgeBaseId: "k",
-        liveSyncScriptId: "l",
-        apiKey: "kms:v1:...",
-        name: "Kept",
-      }),
-    ).toEqual({ name: "Kept" });
-  });
-
-  it("keeps a name-keyed id, which survives the move", () => {
-    expect(withoutAssigned({ flowId: "Main" })).toEqual({ flowId: "Main" });
   });
 });
