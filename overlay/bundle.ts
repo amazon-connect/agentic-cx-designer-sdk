@@ -21,12 +21,15 @@ import {
   ExportResourceCommand,
   GetResourceExportCommand,
 } from "./index";
+import type { MiddlewareStack } from "@smithy/types";
 import type { AgenticCXDesignerClient } from "./wrapper";
 import { remapIds } from "./wrapper";
 import {
   assertReadable,
+  restoreDropped,
   splitKnowledgeBaseEntry,
   toClientApplication,
+  withoutAssigned,
   type BundleResourceType,
   type CarriedResourceType,
   type ResourceBundle,
@@ -178,6 +181,43 @@ export const importBundle = async (
   const asInput = <T>(payload: Record<string, unknown>): T =>
     payload as unknown as T;
 
+  /**
+   * Makes a create call send everything the bundle carried, not only what the
+   * generated model declares: the serialiser drops a field it has no member
+   * for, so the body is patched after serialisation (see restoreDropped).
+   */
+  const carrying = <
+    C extends { middlewareStack: Pick<MiddlewareStack<any, any>, "add"> },
+  >(
+    command: C,
+    carried: Record<string, unknown>,
+  ): C => {
+    command.middlewareStack.add(
+      (next) => async (args) => {
+        const request = args.request as {
+          body?: string | Uint8Array;
+          headers: Record<string, string>;
+        };
+        if (request.body !== undefined) {
+          const sent =
+            typeof request.body === "string"
+              ? request.body
+              : new TextDecoder().decode(request.body);
+          const body = JSON.stringify(
+            restoreDropped(JSON.parse(sent), withoutAssigned(carried)),
+          );
+          request.body = body;
+          request.headers["content-length"] = String(
+            new TextEncoder().encode(body).byteLength,
+          );
+        }
+        return next(args);
+      },
+      { step: "build", name: "restoreCarriedFields", priority: "low" },
+    );
+    return command;
+  };
+
   const idMap: Record<string, string> = {};
   const created: ImportOutcome["created"] = {};
 
@@ -197,22 +237,22 @@ export const importBundle = async (
   // Keep this sequence in step with IMPORT_ORDER in bundle-format.ts, which the
   // tests assert against.
   await createAll("contextVariables", bundle.contextVariables, (p) =>
-    client.send(new CreateContextVariableCommand(asInput(p))),
+    client.send(carrying(new CreateContextVariableCommand(asInput(p)), p)),
   );
   await createAll("analyticsTags", bundle.analyticsTags, (p) =>
-    client.send(new CreateAnalyticsTagCommand(asInput(p))),
+    client.send(carrying(new CreateAnalyticsTagCommand(asInput(p)), p)),
   );
   await createAll("slotTypes", bundle.slotTypes, (p) =>
-    client.send(new CreateSlotTypeCommand(asInput(p))),
+    client.send(carrying(new CreateSlotTypeCommand(asInput(p)), p)),
   );
   await createAll("dataRequests", bundle.dataRequests, (p) =>
-    client.send(new CreateDataRequestCommand(asInput(p))),
+    client.send(carrying(new CreateDataRequestCommand(asInput(p)), p)),
   );
   await createAll("modalities", bundle.modalities, (p) =>
-    client.send(new CreateModalityCommand(asInput(p))),
+    client.send(carrying(new CreateModalityCommand(asInput(p)), p)),
   );
   await createAll("liveSyncScripts", bundle.liveSyncScripts, (p) =>
-    client.send(new CreateLiveSyncScriptCommand(asInput(p))),
+    client.send(carrying(new CreateLiveSyncScriptCommand(asInput(p)), p)),
   );
 
   // Knowledge bases and guardrails are assigned their ids here, so everything
@@ -223,7 +263,10 @@ export const importBundle = async (
       entry as Record<string, unknown>,
     );
     const result = (await client.send(
-      new CreateKnowledgeBaseCommand(asInput(knowledgeBase)),
+      carrying(
+        new CreateKnowledgeBaseCommand(asInput(knowledgeBase)),
+        knowledgeBase,
+      ),
     )) as { knowledgeBaseId?: string };
 
     const oldId = (knowledgeBase as { knowledgeBaseId?: string })
@@ -232,8 +275,11 @@ export const importBundle = async (
 
     for (const article of articles) {
       await client.send(
-        new CreateKnowledgeBaseArticleCommand(
-          asInput({ ...article, knowledgeBaseId: result.knowledgeBaseId }),
+        carrying(
+          new CreateKnowledgeBaseArticleCommand(
+            asInput({ ...article, knowledgeBaseId: result.knowledgeBaseId }),
+          ),
+          article,
         ),
       );
     }
@@ -244,7 +290,7 @@ export const importBundle = async (
   const guardrails: Record<string, unknown>[] = [];
   for (const guardrail of bundle.guardrails) {
     const result = (await client.send(
-      new CreateGuardrailCommand(asInput(guardrail)),
+      carrying(new CreateGuardrailCommand(asInput(guardrail)), guardrail),
     )) as { guardrailId?: string };
     const oldId = (guardrail as { guardrailId?: string }).guardrailId;
     if (oldId && result.guardrailId) idMap[oldId] = result.guardrailId;
@@ -252,16 +298,21 @@ export const importBundle = async (
   }
   created.guardrails = guardrails;
 
-  await createAll("flows", bundle.flows, (p) =>
-    client.send(new CreateFlowCommand(asInput(remapIds(p, idMap)))),
-  );
-  await createAll("applications", bundle.applications, (p) =>
-    client.send(
-      new CreateApplicationCommand(
-        asInput(toClientApplication(remapIds(p, idMap))),
+  await createAll("flows", bundle.flows, (p) => {
+    const flow = remapIds(p, idMap);
+    return client.send(carrying(new CreateFlowCommand(asInput(flow)), flow));
+  });
+  // The serialiser writes defaultFlows back under their wire keys, which are
+  // the keys the bundle carries, so the restore lines up with them.
+  await createAll("applications", bundle.applications, (p) => {
+    const application = remapIds(p, idMap);
+    return client.send(
+      carrying(
+        new CreateApplicationCommand(asInput(toClientApplication(application))),
+        application,
       ),
-    ),
-  );
+    );
+  });
 
   return { idMap, created };
 };
