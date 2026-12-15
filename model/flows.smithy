@@ -157,6 +157,7 @@ enum GenerativeJourneyModalityTriggerType {
 enum PromptVersion {
     V1_0_1 = "1.0.1"
     V2_0_1 = "2.0.1"
+    LATEST = "latest"
 }
 
 structure GenerativeJourneyModalityTrigger {
@@ -663,6 +664,7 @@ structure GenerativeJourneyConfig {
     @range(min: 0, max: 2)
     temperature: Double
 
+    @range(max: 60000)
     timeout: Integer
 }
 
