@@ -162,6 +162,8 @@ structure KnowledgeBaseDocumentSummary {
     customerMetadata: Document
 
     createdAt: DateTime
+
+    updatedAt: DateTime
 }
 
 // ============================================================================

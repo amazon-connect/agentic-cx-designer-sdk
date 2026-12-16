@@ -160,6 +160,7 @@ service AgenticCXDesignerService {
     ]
     errors: [
         ValidationException
+        AccessDeniedException
         ResourceNotFoundException
         ConflictException
         InternalServerException
@@ -185,6 +186,13 @@ structure ValidationExceptionField {
     @required
     name: String
 
+    @required
+    message: String
+}
+
+@error("client")
+@httpError(403)
+structure AccessDeniedException {
     @required
     message: String
 }

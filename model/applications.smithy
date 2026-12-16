@@ -517,6 +517,8 @@ structure ApplicationDeployment {
     @required
     buildId: UUIDv4
 
+    alias: String
+
     description: ApplicationDescription
 
     deploymentStatus: String
