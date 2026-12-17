@@ -92,6 +92,9 @@ enum WebhookImplementation {
     EXTERNAL = "external"
     FLOW_MODULE = "flow-module"
     MCP = "mcp"
+
+    /// OAuth 2.0 client-credentials data request.
+    OAUTH = "oauth"
 }
 
 enum WebhookMethod {
@@ -245,6 +248,11 @@ structure WebhookConfig {
 
     mcp: WebhookMcpConfig
 
+    /// OAuth 2.0 configuration; present only when implementation is `oauth`.
+    oauth: WebhookOAuthConfig
+
+    oauthDataRequestId: DataRequestId
+
     sendContext: Boolean
 }
 
@@ -290,6 +298,52 @@ structure WebhookMcpConfig {
     tools: McpToolList
 
     syncedAt: DateTime
+}
+
+/// OAuth 2.0 client-credentials configuration for a data request.
+///
+/// `clientSecret` carries a secret-reference token (`{name:NLX.Secret}`), never
+/// a plaintext value. The access token is fetched and cached at runtime and is
+/// never persisted here.
+structure WebhookOAuthConfig {
+    @required
+    grantType: WebhookOAuthGrantType
+
+    @required
+    @length(max: 2048)
+    tokenEndpointUrl: String
+
+    @required
+    @length(max: 2048)
+    clientId: String
+
+    @required
+    clientSecret: WebhookOAuthClientSecret
+
+    @length(max: 2048)
+    scopes: String
+
+    @required
+    clientAuthMethod: WebhookOAuthClientAuthMethod
+}
+
+/// Secret-reference token (`{name:NLX.Secret}`) for the OAuth client secret,
+/// never a plaintext value. `@sensitive` so it is redacted in CloudTrail and
+/// logs.
+@sensitive
+@length(max: 4096)
+string WebhookOAuthClientSecret
+
+/// OAuth 2.0 grant type. Only the machine-to-machine client-credentials flow is
+/// supported.
+enum WebhookOAuthGrantType {
+    CLIENT_CREDENTIALS = "client_credentials"
+}
+
+/// How the client credentials are presented on the token request.
+enum WebhookOAuthClientAuthMethod {
+    CLIENT_SECRET_BASIC = "client_secret_basic"
+    CLIENT_SECRET_POST = "client_secret_post"
 }
 
 structure WebhookEnvironments {
