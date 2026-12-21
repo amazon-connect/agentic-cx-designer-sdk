@@ -157,6 +157,7 @@ enum GenerativeJourneyModalityTriggerType {
 enum PromptVersion {
     V1_0_1 = "1.0.1"
     V2_0_1 = "2.0.1"
+    V2_0_2 = "2.0.2"
     LATEST = "latest"
 }
 
@@ -702,6 +703,7 @@ structure CapturedData {
 enum CapturedDataType {
     LOCAL = "local"
     SLOT = "slot"
+    CONTEXT = "context"
 }
 
 structure ExitCondition {
