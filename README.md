@@ -62,6 +62,8 @@ The API key is just a credential — it carries no permissions itself. Permissio
 resolved at request time from the programmatic user's assigned role, so role changes
 in Admin Hub take effect immediately.
 
+To build a custom role, see [which permission each operation needs](docs/role-permissions.md).
+
 ### Managing programmatic users
 
 Once you have a key, you can create and manage additional programmatic users via the
