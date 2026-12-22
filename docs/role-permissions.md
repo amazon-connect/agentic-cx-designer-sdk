@@ -14,8 +14,9 @@ privilege an integration needs. A call made without the listed permission fails 
 ## Naming
 
 Some resources are named differently in the SDK and in the product's internal
-permission IDs. Role APIs accept and return the SDK name; the other columns are for
-reading older roles, audit trails and error messages.
+permission IDs. Role APIs return the SDK name and also accept the internal name, which
+they store as the SDK name. The other columns are for reading older roles, audit trails
+and error messages.
 
 | SDK resource   | Internal name | Example SDK permission         | Internal equivalent            |
 | -------------- | ------------- | ------------------------------ | ------------------------------ |
@@ -61,23 +62,23 @@ context variables, analytics tags and translations keep the same name everywhere
 
 ## Data requests, slot types and modalities
 
-| Operation            | Required permission    |
-| -------------------- | ---------------------- |
-| `ListDataRequests`   | `ds:ListDataRequests`  |
-| `GetDataRequest`     | `ds:GetDataRequest`    |
-| `CreateDataRequest`  | `ds:CreateDataRequest` |
-| `UpdateDataRequest`  | `ds:UpdateDataRequest` |
-| `DeleteDataRequest`  | `ds:DeleteDataRequest` |
-| `ListSlotTypes`      | `ds:ListSlotTypes`     |
-| `GetSlotType`        | `ds:GetSlotType`       |
-| `CreateSlotType`     | `ds:CreateSlotType`    |
-| `UpdateSlotType`     | `ds:UpdateSlotType`    |
-| `DeleteSlotType`     | `ds:DeleteSlotType`    |
-| `ListModalities`     | `ds:ListModalities`    |
-| `GetModality`        | `ds:GetModality`       |
-| `CreateModality`     | `ds:CreateModality`    |
-| `UpdateModality`     | `ds:UpdateModality`    |
-| `DeleteModality`     | `ds:DeleteModality`    |
+| Operation           | Required permission                      |
+| ------------------- | ---------------------------------------- |
+| `ListDataRequests`  | `ds:ListDataRequests`                    |
+| `GetDataRequest`    | `ds:GetDataRequest`                      |
+| `CreateDataRequest` | `ds:CreateDataRequest`, `ds:ListSecrets` |
+| `UpdateDataRequest` | `ds:UpdateDataRequest`, `ds:ListSecrets` |
+| `DeleteDataRequest` | `ds:DeleteDataRequest`                   |
+| `ListSlotTypes`     | `ds:ListSlotTypes`                       |
+| `GetSlotType`       | `ds:GetSlotType`                         |
+| `CreateSlotType`    | `ds:CreateSlotType`                      |
+| `UpdateSlotType`    | `ds:UpdateSlotType`, `ds:GetSlotType`    |
+| `DeleteSlotType`    | `ds:DeleteSlotType`                      |
+| `ListModalities`    | `ds:ListModalities`                      |
+| `GetModality`       | `ds:GetModality`                         |
+| `CreateModality`    | `ds:CreateModality`                      |
+| `UpdateModality`    | `ds:UpdateModality`                      |
+| `DeleteModality`    | `ds:DeleteModality`                      |
 
 ## Live sync scripts
 
@@ -176,6 +177,16 @@ Creating, updating and deleting context variables or analytics tags all use the 
 | `GetTranslationJob`            | `ds:GetTranslationJob`               |
 | `GetDownload`                  | `ds:DownloadContent`                 |
 
+## Exports
+
+`ExportResource` and `GetResourceExport` need all of the following, whatever the export
+contains:
+
+`ds:ListAnalyticsTags`, `ds:ListApplications`, `ds:ListChannels`,
+`ds:ListContextAttributes`, `ds:ListDataRequests`, `ds:ListFlows`, `ds:ListGuardrails`,
+`ds:ListKnowledgeBases`, `ds:ListModalities`, `ds:ListSecrets`, `ds:ListSlotTypes`,
+`ds:ListTeamIntegrations`.
+
 ## Versions
 
 `ListResourceVersions` and `GetResourceVersion` check the read permission of the
@@ -188,7 +199,7 @@ These operations were not found to check a per-operation permission, so they are
 the tables above. Account and workspace administration (users, roles, programmatic users,
 API tokens, workspaces, team) is limited to administrators; see the README.
 
-`ExportResource`, `GetResourceExport`, `GetWorkspaceLanguages`, `GetTeam`,
+`GetWorkspaceLanguages`, `GetTeam`,
 `ListWorkspaces`, `GetWorkspace`, `CreateWorkspace`, `UpdateWorkspace`,
 `DeleteWorkspace`, `ListUsers`, `GetUser`, `CreateUser`, `UpdateUser`, `DeleteUser`,
 `ListRoles`, `GetRole`, `CreateRole`, `UpdateRole`, `DeleteRole`, `GetRolePermissions`,
