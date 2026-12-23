@@ -107,6 +107,12 @@ enum LogEventType {
 
     GUARDRAIL_RULE_TRIGGERED = "GuardrailRuleTriggered"
 
+    GUARDRAIL_RULE_UNVERIFIED = "GuardrailRuleUnverified"
+
+    GUARDRAIL_FALLBACK_APPLIED = "GuardrailFallbackApplied"
+
+    GUARDRAILS_SKIPPED = "GuardrailsSkipped"
+
     GENERATIVE_JOURNEY_STARTED = "GenerativeJourneyStarted"
 
     GENERATIVE_JOURNEY_SUCCEEDED = "GenerativeJourneySucceeded"

@@ -212,6 +212,7 @@ enum GenerativeModelType {
     ANTHROPIC_HAIKU_5_5 = "anthropic.claude-haiku-5-5"
     ANTHROPIC_SONNET_5 = "anthropic.claude-sonnet-5"
     ANTHROPIC_SONNET_5_5 = "anthropic.claude-sonnet-5-5"
+    OPENAI_GPT_5_6_TERRA = "openai.gpt-5.6-terra"
 }
 
 enum FlowStateModificationType {
@@ -626,6 +627,7 @@ enum SplitModelType {
     ANTHROPIC_HAIKU_5_5 = "anthropic.claude-haiku-5-5"
     ANTHROPIC_SONNET_5 = "anthropic.claude-sonnet-5"
     ANTHROPIC_SONNET_5_5 = "anthropic.claude-sonnet-5-5"
+    OPENAI_GPT_5_6_TERRA = "openai.gpt-5.6-terra"
 }
 
 structure GenerativeTextConfig {
