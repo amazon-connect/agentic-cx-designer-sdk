@@ -143,6 +143,11 @@ Individual steps are also available: `order:datarequest`, `order:flow`,
 > only — it has no shipping status or tracking, so the assistant reports just the
 > facts it receives.
 
+### Simulation tests
+
+Adds AI-driven simulation tests to an existing application, without running
+them. See [simulation-tests](simulation-tests/README.md).
+
 ## Project structure
 
 ```

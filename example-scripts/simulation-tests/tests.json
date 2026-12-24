@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Book appointment - frustrated caller",
+    "persona": "Jane Doe",
+    "knows": "Has booked with this clinic before",
+    "emotion": "FRUSTRATED",
+    "cooperativeness": "NEUTRAL",
+    "goal": "Book an appointment",
+    "firstMessage": "I want to book an appointment.",
+    "expectedOutcome": "The caller is authenticated, selects a pet and is asked to select a service.",
+    "context": {
+      "currentSelectedStore": "001 - Example",
+      "customerNumber": "+12025550100"
+    },
+    "maxTurns": 10
+  }
+]
