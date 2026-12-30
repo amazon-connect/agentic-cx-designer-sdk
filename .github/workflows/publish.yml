@@ -34,10 +34,10 @@ jobs:
         with:
           node-version: 22
 
-      - name: Ensure npm 11.5.1+ for trusted publishing
+      - name: Ensure npm 11.21.3 for trusted publishing
         run: |
           echo "Current npm version: $(npm --version)"
-          npm install -g npm@11.5.1
+          npm install -g npm@11.21.3
           echo "Updated npm version: $(npm --version)"
 
       - name: Test hand-written overlay
