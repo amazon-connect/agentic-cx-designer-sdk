@@ -256,6 +256,9 @@ structure ListGuardrailEventsRequest {
     @httpQuery("behaviorType")
     behaviorType: EnforcementAction
 
+    @httpQuery("outcome")
+    outcome: GuardrailEventOutcome
+
     @httpQuery("userId")
     @length(max: 255)
     userId: String
@@ -289,6 +292,16 @@ structure ListGuardrailEventsResponse {
 
 enum GuardrailEventSortBy {
     TIMESTAMP = "timestamp"
+}
+
+enum GuardrailEventOutcome {
+    TRIGGERED = "triggered"
+    UNRESOLVED = "unresolved"
+}
+
+enum GuardrailEventReason {
+    ERROR = "error"
+    TIMEOUT = "timeout"
 }
 
 // ============================================================================
@@ -334,6 +347,8 @@ structure GuardrailMetadata {
 structure FallbackBehavior {
     type: FallbackBehaviorType
     flowId: String
+
+    stateModifications: SimpleStateModificationList
 }
 
 // ============================================================================
@@ -498,6 +513,8 @@ structure GuardrailEvent {
     nluResponse: Document
     routedFlowId: String
     responseTime: Float
+    outcome: GuardrailEventOutcome
+    reason: GuardrailEventReason
 }
 
 // ============================================================================

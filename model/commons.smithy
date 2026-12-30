@@ -190,6 +190,7 @@ enum OperandModification {
 
 enum StateModificationType {
     CONTEXT = "context"
+    SYSTEM = "system"
 }
 
 enum StateModificationAction {
